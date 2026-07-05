@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
-import { useContext } from "react";
 import { AuthContext } from "../context/AuthProvider";
+import { getApiUrl } from "../utils/api";
 
 const SignUp = () => {
   const [errorMessage, setErrorMessage] = useState("");
@@ -14,6 +14,7 @@ const SignUp = () => {
     const email = form.email.value;
     const password = form.password.value;
     const confirmPassword = form.confirmPassword.value;
+    const role = form.role.value;
 
     // Simple validation for password match
     if (password !== confirmPassword) {
@@ -24,7 +25,15 @@ const SignUp = () => {
     try {
       // Call createUser function from authentication provider
       await createUser(email, password);
-      // After successful signup, navigate the user to another page, for example, the login page
+
+      // Save user role profile in database
+      await fetch(getApiUrl("/user-profile"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, role, name: email.split("@")[0] }),
+      });
+
+      alert("Sign Up successful! Please login.");
       navigate("/login");
     } catch (error) {
       console.error("Error signing up:", error.message);
@@ -40,6 +49,7 @@ const SignUp = () => {
           className="bg-white shadow-md rounded px-8 pt-8 pb-8 mb-4"
         >
           <h3 className="text-xl font-semibold mb-4">Sign Up</h3>
+          
           <div className="mb-4">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Email Address
@@ -49,8 +59,37 @@ const SignUp = () => {
               id="email"
               type="email"
               placeholder="name@email.com"
+              required
             />
           </div>
+
+          <div className="mb-4">
+            <label className="block text-gray-700 text-sm font-bold mb-2">
+              I want to sign up as a:
+            </label>
+            <div className="flex gap-4 mt-2">
+              <label className="inline-flex items-center text-sm text-gray-700 cursor-pointer">
+                <input
+                  type="radio"
+                  name="role"
+                  value="Job Seeker"
+                  defaultChecked
+                  className="mr-2 accent-violet-500"
+                />
+                Job Seeker
+              </label>
+              <label className="inline-flex items-center text-sm text-gray-700 cursor-pointer">
+                <input
+                  type="radio"
+                  name="role"
+                  value="Recruiter"
+                  className="mr-2 accent-violet-500"
+                />
+                Recruiter
+              </label>
+            </div>
+          </div>
+
           <div className="mb-4">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Password
@@ -60,8 +99,10 @@ const SignUp = () => {
               id="password"
               type="password"
               placeholder="******************"
+              required
             />
           </div>
+
           <div className="mb-6">
             <label className="block text-gray-700 text-sm font-bold mb-2">
               Confirm Password
@@ -71,12 +112,14 @@ const SignUp = () => {
               id="confirmPassword"
               type="password"
               placeholder="******************"
+              required
             />
             {/* Show error message */}
             {errorMessage && (
               <p className="text-red-500 text-xs italic">{errorMessage}</p>
             )}
           </div>
+
           <div className="flex items-center justify-center">
             <button
               className="bg-violet-500 hover:bg-violet-600 active:bg-violet-700 text-white font-bold py-1.5 px-10 rounded focus:outline-none focus:ring focus:ring-violet-300 ..."

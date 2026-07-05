@@ -11,6 +11,9 @@ import JobDetails from "../pages/JobDetails";
 import Login from "../pages/Login";
 import Signup from "../pages/Signup";
 import PrivateRoute from "../PrivateRoute/PrivateRoute";
+import MyApplications from "../pages/MyApplications";
+import JobApplications from "../pages/JobApplications";
+import { getApiUrl } from "../utils/api";
 
 const router = createBrowserRouter([
   {
@@ -35,17 +38,41 @@ const router = createBrowserRouter([
       },
       {
         path: "/post-job",
-        element: <CreateJob />,
+        element: (
+          <PrivateRoute>
+            <CreateJob />
+          </PrivateRoute>
+        ),
       },
       {
         path: "edit-job/:id",
-        element: <UpdateJob />,
+        element: (
+          <PrivateRoute>
+            <UpdateJob />
+          </PrivateRoute>
+        ),
         loader: ({ params }) =>
-          fetch(`https://mern-jobportal-ckfs.onrender.com/all-jobs/${params.id}`),
+          fetch(getApiUrl(`/all-jobs/${params.id}`)),
       },
       {
         path: "/jobs/:id",
         element: <JobDetails />,
+      },
+      {
+        path: "/my-applications",
+        element: (
+          <PrivateRoute>
+            <MyApplications />
+          </PrivateRoute>
+        ),
+      },
+      {
+        path: "/job-applications/:id",
+        element: (
+          <PrivateRoute>
+            <JobApplications />
+          </PrivateRoute>
+        ),
       },
     ],
   },

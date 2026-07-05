@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 const Login = () => {
   const [errorMessage, setErrorMessage] = useState("");
-  const { login } = useContext(AuthContext);
+  const { login, refreshUserRole } = useContext(AuthContext);
 
   const location = useLocation();
   const navigate = useNavigate();
@@ -19,6 +19,7 @@ const Login = () => {
     try {
       const result = await login(email, password);
       const user = result.user;
+      await refreshUserRole(email);
       alert("Login successful!");
       navigate(from, { replace: true });
     } catch (error) {

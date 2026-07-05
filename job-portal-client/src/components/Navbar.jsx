@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unknown-property */
 import React, { useContext, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { FaBarsStaggered, FaXmark } from "react-icons/fa6";
@@ -6,10 +5,9 @@ import { AuthContext } from "../context/AuthProvider";
 
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const { user, logOut } = useContext(AuthContext);
-  console.log(user)
+  const { user, userRole, logOut } = useContext(AuthContext);
+  console.log(user);
 
-  
   const handleLogout = () => {
     logOut()
       .then(() => {
@@ -24,11 +22,20 @@ const Navbar = () => {
   const handleMenuToggler = () => {
     setIsMenuOpen(!isMenuOpen);
   };
+
   const navItems = [
     { path: "/", title: "Start a search" },
-    { path: "/my-job", title: "My Jobs" },
+    ...(userRole === "Recruiter"
+      ? [
+          { path: "/my-job", title: "My Jobs" },
+          { path: "/post-job", title: "Post A Job" },
+        ]
+      : user
+      ? [
+          { path: "/my-applications", title: "My Applications" },
+        ]
+      : []),
     { path: "/salary", title: "Salary estimate" },
-    { path: "/post-job", title: "Post A Job" },
   ];
   return (
     <header className="max-w-screen-2xl container mx-auto xl:px-24 px-4">
@@ -72,7 +79,10 @@ const Navbar = () => {
           {user ? (
             <>
               <div className="flex gap-4 items-center">
-                <div class="flex -space-x-2 overflow-hidden">
+                <span className="text-xs bg-blue/10 text-blue font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
+                  {userRole || "Job Seeker"}
+                </span>
+                <div className="flex -space-x-2 overflow-hidden">
                   {
                     user?.photoURL ? <> <img
                     className="inline-block h-10 w-10 rounded-full ring-2 ring-white"

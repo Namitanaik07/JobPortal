@@ -2,7 +2,7 @@
 
 Welcome to the MERN Full Stack Job Portal Project! This web application is designed to facilitate job seekers in finding suitable employment opportunities and recruiters in posting and managing job listings. Built using the MERN stack (MongoDB, Express.js, React, Node.js), along with Firebase Authentication and Tailwind CSS, this portal provides a seamless experience for users exploring career opportunities.
 
-<a href="https://mern-job-portal-eight.vercel.app/">Go Live to Website</a>
+<!-- <a href="https://mern-job-portal-eight.vercel.app/">Go Live to Website</a> -->
 
 ## Features
 
@@ -70,7 +70,7 @@ Contributions are welcome! If you'd like to contribute to the MERN Stack Job Por
 
 ## Contact
 
-Have questions or suggestions? Feel free to contact us at [xp27anujkumar@gmail.com](mailto:xp27anujkumar.com).
+Have questions or suggestions? Feel free to contact us at [namitaanaik07@gmail.com](mailto:namitaanaik07@gmail.com).
 ```
 
 You can copy and paste this code directly into your README.md file on GitHub.

@@ -4,6 +4,7 @@ import Sidebar from "../Sidebar/Sidebar";
 import Jobs from "./Jobs";
 import Card from "../components/Card";
 import Newsletter from "../components/Newsletter";
+import { getApiUrl } from "../utils/api";
 
 const Home = () => {
   const [selectedCategory, setSelectedCategory] = useState(null);
@@ -14,7 +15,8 @@ const Home = () => {
 
   useEffect(() => {
     setIsLoading(true);
-    fetch(`https://mern-jobportal-ckfs.onrender.com/all-jobs`)
+
+    fetch(getApiUrl("/all-jobs"))
       .then((res) => res.json())
       .then((data) => {
         setJobs(data);
@@ -22,21 +24,31 @@ const Home = () => {
       });
   }, []);
 
-  // ----------- Input Filter -----------
+  // ----------- Search Filter -----------
   const [query, setQuery] = useState("");
 
   const handleInputChange = (event) => {
     setQuery(event.target.value);
   };
 
-  const filteredItems = jobs.filter(
-    (job) => job.jobTitle.toLowerCase().indexOf(query.toLowerCase()) !== -1
-  );
+  // SAFE filter — avoids "toLowerCase undefined" error
+  const filteredItems = jobs.filter((job) => {
+    const title = job?.title?.toLowerCase() || "";
+    const jobTitle = job?.jobTitle?.toLowerCase() || "";
+    const company = job?.company?.toLowerCase() || "";
+
+    const searchText = query.toLowerCase();
+
+    return (
+      title.includes(searchText) ||
+      jobTitle.includes(searchText) ||
+      company.includes(searchText)
+    );
+  });
 
   // ----------- Radio Filtering -----------
   const handleChange = (event) => {
     setSelectedCategory(event.target.value);
-    // console.log(event.target.value);
   };
 
   // ------------ Button Filtering -----------
@@ -44,64 +56,55 @@ const Home = () => {
     setSelectedCategory(event.target.value);
   };
 
-  // Function to calculate the index range for the current page
   const calculatePageRange = () => {
     const startIndex = (currentPage - 1) * itemsPerPage;
     const endIndex = startIndex + itemsPerPage;
     return { startIndex, endIndex };
   };
 
-  // Function to handle next page
   const nextPage = () => {
     if (currentPage < Math.ceil(filteredItems.length / itemsPerPage)) {
       setCurrentPage(currentPage + 1);
     }
   };
 
-  // Function to handle previous page
   const prevPage = () => {
     if (currentPage > 1) {
       setCurrentPage(currentPage - 1);
     }
   };
 
+  // MAIN FILTER FUNCTION — now safe
   const filteredData = (jobs, selected, query) => {
-    let filteredJobs = jobs;
-    // Filtering Input Items
-
-    console.log(filteredItems);
-    if (query) {
-      filteredJobs = filteredItems;
-    }
+    let filteredJobs = filteredItems;
 
     // Applying selected filter
     if (selected) {
-      console.log(selected);
+      filteredJobs = filteredJobs.filter((job) => {
+        const loc = job?.jobLocation?.toLowerCase() || "";
+        const type = job?.employmentType?.toLowerCase() || "";
+        const level = job?.experienceLevel?.toLowerCase() || "";
+        const salaryType = job?.salaryType?.toLowerCase() || "";
+        const date = job?.postingDate;
+        const maxPrice = parseInt(job?.maxPrice) || 0;
 
-      filteredJobs = filteredJobs.filter(
-        ({
-          jobLocation,
-          salaryType,
-          experienceLevel,
-          maxPrice,
-          postingDate,
-          employmentType,
-        }) =>
-          jobLocation.toLowerCase() === selected.toLowerCase() ||
-          postingDate === selected ||
-          parseInt(maxPrice) <= parseInt(selected) ||
-          salaryType.toLowerCase() === selected.toLowerCase() ||
-          experienceLevel.toLowerCase() === selected.toLowerCase() ||
-          employmentType.toLowerCase() === selected.toLowerCase()
-      );
-      console.log(filteredJobs);
+        const category = selected.toLowerCase();
+
+        return (
+          loc === category ||
+          type === category ||
+          level === category ||
+          salaryType === category ||
+          date === selected ||
+          maxPrice <= parseInt(selected)
+        );
+      });
     }
 
-    // Slice the data based on the current page
     const { startIndex, endIndex } = calculatePageRange();
-    filteredJobs = filteredJobs.slice(startIndex, endIndex);
-
-    return filteredJobs.map((data, i) => <Card key={i} data={data} />);
+    return filteredJobs.slice(startIndex, endIndex).map((data, i) => (
+      <Card key={i} data={data} />
+    ));
   };
 
   const result = filteredData(jobs, selectedCategory, query);
@@ -110,13 +113,13 @@ const Home = () => {
     <div>
       <Banner query={query} handleInputChange={handleInputChange} />
 
-      {/* main content */}
       <div className="bg-[#FAFAFA] md:grid grid-cols-4 gap-8 lg:px-24 px-4 py-12">
         <div className="bg-white p-4 rounded">
           <Sidebar handleChange={handleChange} handleClick={handleClick} />
         </div>
+
         <div className="col-span-2 bg-white p-4 rounded">
-          {isLoading ? ( // Loading indicator
+          {isLoading ? (
             <p className="font-medium">Loading...</p>
           ) : result.length > 0 ? (
             <Jobs result={result} />
@@ -127,9 +130,7 @@ const Home = () => {
             </>
           )}
 
-          {/* pagination block here */}
-
-          {result.length > 0 ? (
+          {result.length > 0 && (
             <div className="flex justify-center mt-4 space-x-8">
               <button
                 onClick={prevPage}
@@ -138,10 +139,12 @@ const Home = () => {
               >
                 Previous
               </button>
+
               <span className="mx-2">
                 Page {currentPage} of{" "}
                 {Math.ceil(filteredItems.length / itemsPerPage)}
               </span>
+
               <button
                 onClick={nextPage}
                 disabled={
@@ -152,10 +155,9 @@ const Home = () => {
                 Next
               </button>
             </div>
-          ) : (
-            ""
           )}
         </div>
+
         <div className="bg-white p-4 rounded">
           <Newsletter />
         </div>

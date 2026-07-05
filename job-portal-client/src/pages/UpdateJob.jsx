@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { useLoaderData, useParams } from "react-router-dom";
 import CreatableSelect from "react-select/creatable";
 import PageHeader from "../components/PageHeader";
+import { getApiUrl } from "../utils/api";
 
 const UpdateJob = () => {
   const { id } = useParams();
@@ -20,6 +21,7 @@ const UpdateJob = () => {
     description,
     postedBy,
     skills,
+    applicationLimit,
   } = useLoaderData();
 
   const [selectedOption, setSelectedOption] = useState(null);
@@ -37,7 +39,7 @@ const UpdateJob = () => {
     data.skills = selectedOption;
     // console.log(data)
 
-    fetch(`https://mern-jobportal-ckfs.onrender.com/update-job/${id}`, {
+    fetch(getApiUrl(`/update-job/${id}`), {
       method: "PATCH",
       headers: {
         "Content-type": "application/json",
@@ -220,17 +222,29 @@ const UpdateJob = () => {
           </div>
 
           {/* last row */}
-          <div className="w-full">
-            <label className="block mb-2 text-lg">Job Posted by</label>
-            <input
-              type="email"
-              // value={user?.email}
-
-              className="w-full pl-3 py-1.5 focus:outline-none"
-              {...register("postedBy")}
-              placeholder="your email"
-              defaultValue={postedBy}
-            />
+          <div className="create-job-flex">
+            <div className="lg:w-1/2 w-full">
+              <label className="block mb-2 text-lg">Job Posted by</label>
+              <input
+                type="email"
+                className="create-job-input"
+                {...register("postedBy")}
+                placeholder="your email"
+                defaultValue={postedBy}
+                readOnly
+              />
+            </div>
+            <div className="lg:w-1/2 w-full">
+              <label className="block mb-2 text-lg">Application Limit (Optional)</label>
+              <input
+                type="number"
+                min="1"
+                placeholder="Ex: 50 (leave empty for unlimited)"
+                className="create-job-input"
+                {...register("applicationLimit")}
+                defaultValue={applicationLimit}
+              />
+            </div>
           </div>
 
           <input

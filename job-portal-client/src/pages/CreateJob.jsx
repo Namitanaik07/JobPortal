@@ -1,39 +1,45 @@
-/* eslint-disable react/no-unknown-property */
 import React, { useState } from "react";
 import PageHeader from "../components/PageHeader";
-import { FaDollarSign } from "react-icons/fa";
 import { useForm } from "react-hook-form";
 import CreatableSelect from "react-select/creatable";
+import { useAuth } from "../context/AuthProvider";
+import { getApiUrl } from "../utils/api";
 
 const CreateJob = () => {
   const [selectedOption, setSelectedOption] = useState(null);
-
-  // const { user } = useContext(AuthContext);
+  const { user } = useAuth() || {}; //  get logged-in user
 
   const {
     register,
     handleSubmit,
     formState: { errors },
-    reset 
+    reset,
   } = useForm();
 
   const onSubmit = (data) => {
+    // attach skills from multi-select
     data.skills = selectedOption;
-    fetch(`https://mern-jobportal-ckfs.onrender.com/post-job`, {
+
+    //  enforce postedBy from logged-in user
+    data.postedBy = user?.email || data.postedBy || "anonymous";
+
+    fetch(getApiUrl("/post-job"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     })
       .then((res) => res.json())
       .then((result) => {
-        // console.log(result);
-        if(result.acknowledged === true){
-          alert("Job Posted Successfully!!")
+        if (result?.acknowledged === true || result?.insertedId) {
+          alert("Job Posted Successfully!!");
         }
         reset(); // Reset the form
+        setSelectedOption(null);
+      })
+      .catch((err) => {
+        console.error("Error posting job:", err);
+        alert("Something went wrong while posting the job.");
       });
-
-    // console.log(data)
   };
 
   const options = [
@@ -46,8 +52,6 @@ const CreateJob = () => {
     { value: "MongoDB", label: "MongoDB" },
     { value: "Redux", label: "Redux" },
   ];
-
-  // console.log(watch("example"));
 
   return (
     <div className="max-w-screen-2xl container mx-auto xl:px-24 px-4">
@@ -124,7 +128,6 @@ const CreateJob = () => {
               <input
                 className="create-job-input"
                 {...register("postingDate")}
-                placeholder="Ex: 2023-11-03"
                 type="date"
               />
             </div>
@@ -144,11 +147,11 @@ const CreateJob = () => {
           </div>
 
           {/* 5th row */}
-          <div className="">
+          <div>
             <label className="block mb-2 text-lg">Required Skill Sets:</label>
             <CreatableSelect
               className="create-job-input py-4"
-              defaultValue={selectedOption}
+              value={selectedOption}
               onChange={setSelectedOption}
               options={options}
               isMulti
@@ -183,31 +186,47 @@ const CreateJob = () => {
 
           {/* 7th row */}
           <div className="w-full">
-          <label className="block mb-2 text-lg">Job Description</label>
-          <textarea
+            <label className="block mb-2 text-lg">Job Description</label>
+            <textarea
               className="w-full pl-3 py-1.5 focus:outline-none"
               rows={6}
               {...register("description")}
               placeholder="job description"
-              defaultValue={"Mollit in laborum tempor Lorem incididunt irure. Aute eu ex ad sunt. Pariatur sint culpa do incididunt eiusmod eiusmod culpa. laborum tempor Lorem incididunt."}
+              defaultValue={
+                "Mollit in laborum tempor Lorem incididunt irure. Aute eu ex ad sunt. Pariatur sint culpa do incididunt eiusmod eiusmod culpa. laborum tempor Lorem incididunt."
+              }
             />
           </div>
 
           {/* last row */}
-          <div className="w-full">
-          <label className="block mb-2 text-lg">Job Posted by</label>
-          <input
-          type="email"
-              // value={user?.email}
-              className="w-full pl-3 py-1.5 focus:outline-none"
-              {...register("postedBy")}
-              placeholder="your email"
-            />
+          <div className="create-job-flex">
+            <div className="lg:w-1/2 w-full">
+              <label className="block mb-2 text-lg">Job Posted by</label>
+              <input
+                type="email"
+                className="create-job-input"
+                {...register("postedBy")}
+                placeholder="your email"
+                defaultValue={user?.email || ""}
+                readOnly
+              />
+            </div>
+            <div className="lg:w-1/2 w-full">
+              <label className="block mb-2 text-lg">Application Limit (Optional)</label>
+              <input
+                type="number"
+                min="1"
+                placeholder="Ex: 50 (leave empty for unlimited)"
+                className="create-job-input"
+                {...register("applicationLimit")}
+              />
+            </div>
           </div>
 
           <input
             type="submit"
             className="block mt-12 bg-blue text-white font-semibold px-8 py-2 rounded-sm cursor-pointer"
+            value="Post Job"
           />
         </form>
       </div>
